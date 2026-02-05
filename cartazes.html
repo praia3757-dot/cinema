@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineRush - Filmes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #121212; color: white; }
+        .card-filme { background: #1e1e1e; border: none; overflow: hidden; }
+        .card-filme img { height: 380px; object-fit: cover; transition: 0.3s; }
+        .card-filme:hover img { transform: scale(1.03); }
+        
+        .cinema-area { display: none; background: #1a1a1a; padding: 25px; border-radius: 15px; margin-top: 30px; border: 1px solid #333; }
+        .sala { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; justify-content: center; max-width: 400px; margin: 20px auto; }
+        .assento { width: 35px; height: 35px; background: #444; border-radius: 5px; cursor: pointer; text-align: center; line-height: 35px; font-size: 11px; }
+        .assento.ocupado { background: #ff4d4d; cursor: not-allowed; color: white; }
+        .assento.selecionado-inteira { background: #2ecc71; color: black; font-weight: bold; }
+        .assento.selecionado-meia { background: #f1c40f; color: black; font-weight: bold; }
+        .tela { background: #fff; height: 5px; width: 80%; margin: 0 auto 30px; box-shadow: 0 5px 15px rgba(255,255,255,0.4); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark bg-dark shadow">
+    <div class="container">
+        <span class="navbar-brand fw-bold text-primary">CINERUSH 🎬</span>
+        <button class="btn btn-outline-light btn-sm" onclick="location.href='login.html'">Sair</button>
+    </div>
+</nav>
+
+<div class="container my-5">
+    <h2 class="mb-4 fw-bold">Filmes em Cartaz</h2>
+    
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        <div class="col">
+            <div class="card card-filme h-100 shadow">
+                <img src="https://image.tmdb.org/t/p/original/hnOeDhu5jSe3kuafNXIxENBVPqx.jpg" class="card-img-top">
+                <div class="card-body">
+                    <h5 class="card-title">A Família Addams</h5>
+                    <div class="d-flex gap-2 mt-3">
+                        <button class="btn btn-primary flex-grow-1" onclick="abrirSessao('A Família Addams', '19:00')">19:00</button>
+                        <button class="btn btn-outline-info" onclick="abrirInfo('A Família Addams', 'Os Addams precisam se preparar para receber uma visita de parentes ainda mais arrepiantes, enquanto enfrentam uma apresentadora de TV gananciosa.')">Info</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card card-filme h-100 shadow">
+                <img src="https://tse4.mm.bing.net/th/id/OIP.3lkvvQxfkJaCrxJqJaEnWgHaKj?rs=1&pid=ImgDetMain&o=7&rm=3" class="card-img-top">
+                <div class="card-body">
+                    <h5 class="card-title">Babadook</h5>
+                    <div class="d-flex gap-2 mt-3">
+                        <button class="btn btn-primary flex-grow-1" onclick="abrirSessao('Babadook', '21:30')">21:30</button>
+                        <button class="btn btn-outline-info" onclick="abrirInfo('Babadook', 'Uma mãe solteira atormentada pela morte violenta do marido luta contra o medo do filho de um monstro que se esconde na casa.')">Info</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card card-filme h-100 shadow">
+                <img src="https://tse1.mm.bing.net/th/id/OIP.Da_asQa5RIlEJMF149dEnQHaJQ?rs=1&pid=ImgDetMain&o=7&rm=3" class="card-img-top">
+                <div class="card-body">
+                    <h5 class="card-title">Pânico 6</h5>
+                    <div class="d-flex gap-2 mt-3">
+                        <button class="btn btn-primary flex-grow-1" onclick="abrirSessao('Pânico 6', '23:50')">23:50</button>
+                        <button class="btn btn-outline-info" onclick="abrirInfo('Pânico 6', 'Os sobreviventes dos assassinatos de Ghostface deixam Woodsboro para trás e iniciam um novo capítulo em Nova York.')">Info</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="compra-area" class="cinema-area animate__animated animate__fadeIn">
+        <h3 id="titulo-sessao" class="text-center text-primary mb-4"></h3>
+        <div class="tela"></div>
+        <div class="sala" id="mapa-assentos"></div>
+        
+        <div class="row mt-4 pt-3 border-top border-secondary">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Tipo de Ingresso:</label>
+                <select id="tipo-ingresso" class="form-select bg-dark text-white border-secondary">
+                    <option value="inteira">Inteira (R$ 40,00)</option>
+                    <option value="meia">Meia (R$ 20,00)</option>
+                </select>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <p class="mb-1">Lugares: <span id="lista-lugares" class="text-info">Nenhum</span></p>
+                <h4>Total: <span id="total-valor" class="text-success fw-bold">R$ 0,00</span></h4>
+                <button class="btn btn-success btn-lg px-5 mt-2" onclick="finalizar()">FINALIZAR COMPRA</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalInfo" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered text-dark">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="infoTitulo"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="infoDescricao"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let selecionados = [];
+    let sessaoAtual = "";
+
+    function abrirInfo(titulo, desc) {
+        document.getElementById('infoTitulo').innerText = titulo;
+        document.getElementById('infoDescricao').innerText = desc;
+        new bootstrap.Modal(document.getElementById('modalInfo')).show();
+    }
+
+    function abrirSessao(filme, hora) {
+        sessaoAtual = `${filme} - ${hora}`;
+        document.getElementById('titulo-sessao').innerText = sessaoAtual;
+        document.getElementById('compra-area').style.display = 'block';
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        
+        gerarAssentos();
+        selecionados = [];
+        atualizarTotal();
+    }
+
+    function gerarAssentos() {
+        const grid = document.getElementById('mapa-assentos');
+        grid.innerHTML = '';
+        
+        
+        const ocupadosFalsos = [3, 8, 12, 19, 20, 27];
+        
+        const ocupadosReais = JSON.parse(localStorage.getItem(sessaoAtual)) || [];
+        const todosOcupados = [...ocupadosFalsos, ...ocupadosReais];
+
+        for (let i = 1; i <= 32; i++) {
+            const div = document.createElement('div');
+            div.className = 'assento';
+            if(todosOcupados.includes(i)) {
+                div.className += ' ocupado';
+                div.innerText = 'X';
+            } else {
+                div.innerText = i;
+                div.onclick = () => clicarAssento(i, div);
+            }
+            grid.appendChild(div);
+        }
+    }
+
+    function clicarAssento(numero, elemento) {
+        const tipo = document.getElementById('tipo-ingresso').value;
+        const index = selecionados.findIndex(s => s.numero === numero);
+
+        if (index > -1) {
+            selecionados.splice(index, 1);
+            elemento.classList.remove('selecionado-inteira', 'selecionado-meia');
+        } else {
+            selecionados.push({ numero, tipo });
+            elemento.classList.add(tipo === 'inteira' ? 'selecionado-inteira' : 'selecionado-meia');
+        }
+        atualizarTotal();
+    }
+
+    function atualizarTotal() {
+        const total = selecionados.reduce((sum, s) => sum + (s.tipo === 'inteira' ? 40 : 20), 0);
+        document.getElementById('total-valor').innerText = `R$ ${total.toFixed(2)}`;
+        document.getElementById('lista-lugares').innerText = selecionados.length > 0 ? selecionados.map(s => s.numero).join(', ') : 'Nenhum';
+    }
+
+    function finalizar() {
+        if (selecionados.length === 0) return alert("Por favor, selecione um lugar!");
+        
+        let ocupados = JSON.parse(localStorage.getItem(sessaoAtual)) || [];
+        const novosOcupados = selecionados.map(s => s.numero);
+        
+        localStorage.setItem(sessaoAtual, JSON.stringify([...ocupados, ...novosOcupados]));
+        
+        alert("🎉 Ingresso(s) garantido(s)! Bom filme!");
+        location.reload();
+    }
+</script>
+</body>
+</html>
